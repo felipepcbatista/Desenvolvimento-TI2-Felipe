@@ -1,0 +1,14 @@
+# Sistema do macOS
+.DS_Store
+
+# Eclipse ou IDE similar
+.metadata/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+
+# Env
+.env

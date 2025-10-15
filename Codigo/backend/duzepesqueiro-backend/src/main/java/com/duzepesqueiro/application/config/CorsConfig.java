@@ -1,0 +1,1 @@
+// Configuração de CORS para permitir requisições de diferentes origens

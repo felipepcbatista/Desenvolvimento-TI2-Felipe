@@ -1,0 +1,34 @@
+cff-version: 1.0.1
+message: Please cite this software using these metadata.
+title: Pesque e Pague
+authors:
+  - family-names: Lopes
+    given-names: Bernardo Augusto Pereira
+  - family-names: Rosa
+    given-names: Cleverson Resende
+  - family-names: Lopes
+    given-names: Enzo Dayrell
+  - family-names: Batista
+    given-names: Felipe Paz Carvalho
+  - family-names: Fonseca
+    given-names: Rafael Lopes de Souza
+  - family-names: Ribeiro de Souza
+    given-names: Joana Gabriela
+  - family-names: Andrade
+    given-names: Michelle Hanne Soares
+  - name-suffix: Professora
+    affiliation: PUC Minas
+    family-names: Alonso Veloso
+    given-names: Eveline
+  - name-suffix: Professora
+    affiliation: PUC Minas
+    family-names: Baroni De Carvalho
+    given-names: Juliana Amaral
+keywords:
+-
+-
+-
+repository-code: https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2025-2-ti2-3740100-pesque-e-pague/tree/main
+license: CC-BY-4.0
+version: 1.0.0
+date-released: 2025-08-22

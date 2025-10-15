@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fishing Park Design System - Nature inspired colors and gradients */
+
+@layer base {
+  :root {
+    /* Base colors - Light theme */
+    --background: 195 10% 98%;
+    --foreground: 210 25% 15%;
+
+    /* Card colors */
+    --card: 190 15% 96%;
+    --card-foreground: 210 25% 15%;
+
+    /* Popover colors */
+    --popover: 190 15% 96%;
+    --popover-foreground: 210 25% 15%;
+
+    /* Primary - Deep forest green */
+    --primary: 145 35% 25%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 145 45% 35%;
+
+    /* Secondary - Lake blue */
+    --secondary: 200 60% 85%;
+    --secondary-foreground: 210 25% 15%;
+
+    /* Muted colors */
+    --muted: 195 15% 92%;
+    --muted-foreground: 210 20% 45%;
+
+    /* Accent - Warm sunset orange */
+    --accent: 25 85% 65%;
+    --accent-foreground: 0 0% 98%;
+
+    /* Nature gradient colors */
+    --nature-primary: 145 35% 25%;
+    --nature-secondary: 200 55% 45%;
+    --nature-accent: 25 85% 65%;
+
+    /* Destructive */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders and inputs */
+    --border: 195 20% 88%;
+    --input: 195 20% 88%;
+    --ring: 145 35% 25%;
+
+    --radius: 0.75rem;
+
+    /* Custom gradients */
+    --gradient-nature: linear-gradient(135deg, hsl(var(--nature-primary)), hsl(var(--nature-secondary)));
+    --gradient-sunset: linear-gradient(135deg, hsl(var(--nature-accent)), hsl(var(--nature-primary)));
+    --gradient-water: linear-gradient(180deg, hsl(var(--nature-secondary)), hsl(200 70% 65%));
+
+    /* Shadows */
+    --shadow-nature: 0 10px 30px -10px hsl(var(--nature-primary) / 0.3);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Base colors - Dark theme */
+    --background: 210 30% 8%;
+    --foreground: 195 15% 92%;
+
+    /* Card colors */
+    --card: 210 25% 12%;
+    --card-foreground: 195 15% 92%;
+
+    /* Popover colors */
+    --popover: 210 25% 12%;
+    --popover-foreground: 195 15% 92%;
+
+    /* Primary - Bright nature green */
+    --primary: 145 45% 55%;
+    --primary-foreground: 210 30% 8%;
+    --primary-glow: 145 55% 65%;
+
+    /* Secondary - Deep lake blue */
+    --secondary: 200 35% 25%;
+    --secondary-foreground: 195 15% 92%;
+
+    /* Muted colors */
+    --muted: 210 20% 18%;
+    --muted-foreground: 195 10% 65%;
+
+    /* Accent - Warm campfire orange */
+    --accent: 25 75% 55%;
+    --accent-foreground: 210 30% 8%;
+
+    /* Nature gradient colors - dark theme */
+    --nature-primary: 145 45% 55%;
+    --nature-secondary: 200 45% 35%;
+    --nature-accent: 25 75% 55%;
+
+    /* Destructive */
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders and inputs */
+    --border: 210 20% 22%;
+    --input: 210 20% 22%;
+    --ring: 145 45% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+}
+
+@layer components {
+  /* Hero button variant */
+  .btn-hero {
+    @apply bg-gradient-to-r from-primary to-primary-glow text-primary-foreground 
+           border-0 shadow-lg transform hover:scale-105
+           transition-all duration-300 rounded-lg font-semibold;
+    box-shadow: var(--shadow-nature);
+  }
+  
+  .btn-hero:hover {
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Nature card styling */
+  .nature-card {
+    @apply bg-card/90 backdrop-blur-sm border border-border/50 rounded-xl
+           shadow-lg transform hover:scale-105
+           transition-all duration-300;
+  }
+  
+  .nature-card:hover {
+    box-shadow: var(--shadow-nature);
+  }
+
+  /* Gradient backgrounds */
+  .bg-nature-gradient {
+    background: var(--gradient-nature);
+  }
+
+  .bg-sunset-gradient {
+    background: var(--gradient-sunset);
+  }
+
+  .bg-water-gradient {
+    background: var(--gradient-water);
+  }
+}
