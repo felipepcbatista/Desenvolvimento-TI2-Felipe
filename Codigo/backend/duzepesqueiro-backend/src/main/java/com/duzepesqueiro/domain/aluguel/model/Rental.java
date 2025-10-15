@@ -1,82 +1,111 @@
 package com.duzepesqueiro.domain.aluguel.model;
 
+import com.duzepesqueiro.domain.administrativo.model.ItemEstoque;
+import com.duzepesqueiro.domain.cliente.model.Cliente;
 import jakarta.persistence.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 
 @Entity
-@Table(name = "rentals")
+@Table(name = "alugueis")
 public class Rental {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long rentalItemId;
-    private String renterName;
-    private Integer quantity;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private Double totalPrice;
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "item_estoque_id", nullable = false)
+    private ItemEstoque itemEstoque;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
+
+    @Column(nullable = false)
+    private ZonedDateTime dataHoraInicio;
+
+    @Column(nullable = false)
+    private ZonedDateTime dataHoraDevolucaoPrevista;
+
+    private ZonedDateTime dataHoraDevolucaoReal; // null até finalizar
+
+    @Column(nullable = false)
+    private Integer duracaoEmHoras;
+
+    @Column(nullable = false)
+    private BigDecimal custoTotal;
+
+    @Enumerated(EnumType.STRING)
+    private CondicaoDevolucao condicaoDevolucao;
+
+    // getters/setters
     public Long getId() {
         return id;
     }
 
-    public Long getRentalItemId() {
-        return rentalItemId;
+    public ItemEstoque getItemEstoque() {
+        return itemEstoque;
     }
 
-    public void setRentalItemId(Long rentalItemId) {
-        this.rentalItemId = rentalItemId;
+    public void setItemEstoque(ItemEstoque itemEstoque) {
+        this.itemEstoque = itemEstoque;
     }
 
-    public String getRenterName() {
-        return renterName;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public void setRenterName(String renterName) {
-        this.renterName = renterName;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
-    public Integer getQuantity() {
-        return quantity;
+    public ZonedDateTime getDataHoraInicio() {
+        return dataHoraInicio;
     }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    public void setDataHoraInicio(ZonedDateTime dataHoraInicio) {
+        this.dataHoraInicio = dataHoraInicio;
     }
 
-    public LocalDate getStartDate() {
-        return startDate;
+    public ZonedDateTime getDataHoraDevolucaoPrevista() {
+        return dataHoraDevolucaoPrevista;
     }
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
+    public void setDataHoraDevolucaoPrevista(ZonedDateTime dataHoraDevolucaoPrevista) {
+        this.dataHoraDevolucaoPrevista = dataHoraDevolucaoPrevista;
     }
 
-    public LocalDate getEndDate() {
-        return endDate;
+    public ZonedDateTime getDataHoraDevolucaoReal() {
+        return dataHoraDevolucaoReal;
     }
 
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
+    public void setDataHoraDevolucaoReal(ZonedDateTime dataHoraDevolucaoReal) {
+        this.dataHoraDevolucaoReal = dataHoraDevolucaoReal;
     }
 
-    public Double getTotalPrice() {
-        return totalPrice;
+    public Integer getDuracaoEmHoras() {
+        return duracaoEmHoras;
     }
 
-    public void setTotalPrice(Double totalPrice) {
-        this.totalPrice = totalPrice;
+    public void setDuracaoEmHoras(Integer duracaoEmHoras) {
+        this.duracaoEmHoras = duracaoEmHoras;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public BigDecimal getCustoTotal() {
+        return custoTotal;
     }
 
-    // optional setter for createdAt if you need to override (not required)
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setCustoTotal(BigDecimal custoTotal) {
+        this.custoTotal = custoTotal;
+    }
+
+    public CondicaoDevolucao getCondicaoDevolucao() {
+        return condicaoDevolucao;
+    }
+
+    public void setCondicaoDevolucao(CondicaoDevolucao condicaoDevolucao) {
+        this.condicaoDevolucao = condicaoDevolucao;
     }
 }

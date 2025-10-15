@@ -1,67 +1,85 @@
 package com.duzepesqueiro.domain.vendas.model;
 
+import com.duzepesqueiro.domain.cliente.model.Cliente;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "sales")
+@Table(name = "vendas")
 public class Sale {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long saleItemId;
-    private String buyerName;
-    private Integer quantity;
-    private Double totalPrice;
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
 
+    @Column(nullable = false)
+    private ZonedDateTime dataHoraVenda;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal valorTotal;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MetodoPagamento metodoPagamento;
+
+    @OneToMany(mappedBy = "sale", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SaleItem> itens = new ArrayList<>();
+
+    // Getters/Setters
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public Long getSaleItemId() {
-        return saleItemId;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
-    public void setSaleItemId(Long saleItemId) {
-        this.saleItemId = saleItemId;
+    public ZonedDateTime getDataHoraVenda() {
+        return dataHoraVenda;
     }
 
-    public String getBuyerName() {
-        return buyerName;
+    public void setDataHoraVenda(ZonedDateTime dataHoraVenda) {
+        this.dataHoraVenda = dataHoraVenda;
     }
 
-    public void setBuyerName(String buyerName) {
-        this.buyerName = buyerName;
+    public BigDecimal getValorTotal() {
+        return valorTotal;
     }
 
-    public Integer getQuantity() {
-        return quantity;
+    public void setValorTotal(BigDecimal valorTotal) {
+        this.valorTotal = valorTotal;
     }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    public MetodoPagamento getMetodoPagamento() {
+        return metodoPagamento;
     }
 
-    public Double getTotalPrice() {
-        return totalPrice;
+    public void setMetodoPagamento(MetodoPagamento metodoPagamento) {
+        this.metodoPagamento = metodoPagamento;
     }
 
-    public void setTotalPrice(Double totalPrice) {
-        this.totalPrice = totalPrice;
+    public List<SaleItem> getItens() {
+        return itens;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public void setItens(List<SaleItem> itens) {
+        this.itens = itens;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void addItem(SaleItem item) {
+        this.itens.add(item);
+        item.setSale(this);
     }
 }

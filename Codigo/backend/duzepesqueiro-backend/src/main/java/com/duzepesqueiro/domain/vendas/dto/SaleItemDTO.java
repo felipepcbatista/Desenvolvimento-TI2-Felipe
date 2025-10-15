@@ -1,72 +1,61 @@
 package com.duzepesqueiro.domain.vendas.dto;
 
-import com.duzepesqueiro.domain.vendas.model.SaleItem;
+import java.math.BigDecimal;
 
 public class SaleItemDTO {
-    private Long id;
-    private String name;
-    private String description;
-    private Double price;
-    private Integer stock;
-    private String image;
+    private Long itemEstoqueId;
+    private String sku;
+    private String nomeProduto;
+    private Integer quantidade;
+    private BigDecimal precoUnitario;
+    private BigDecimal subtotal;
 
-    public Long getId() {
-        return id;
+    // Getters/Setters
+    public Long getItemEstoqueId() {
+        return itemEstoqueId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setItemEstoqueId(Long itemEstoqueId) {
+        this.itemEstoqueId = itemEstoqueId;
     }
 
-    public String getName() {
-        return name;
+    public String getSku() {
+        return sku;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setSku(String sku) {
+        this.sku = sku;
     }
 
-    public String getDescription() {
-        return description;
+    public String getNomeProduto() {
+        return nomeProduto;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setNomeProduto(String nomeProduto) {
+        this.nomeProduto = nomeProduto;
     }
 
-    public Double getPrice() {
-        return price;
+    public Integer getQuantidade() {
+        return quantidade;
     }
 
-    public void setPrice(Double price) {
-        this.price = price;
+    public void setQuantidade(Integer quantidade) {
+        this.quantidade = quantidade;
     }
 
-    public Integer getStock() {
-        return stock;
+    public BigDecimal getPrecoUnitario() {
+        return precoUnitario;
     }
 
-    public void setStock(Integer stock) {
-        this.stock = stock;
+    public void setPrecoUnitario(BigDecimal precoUnitario) {
+        this.precoUnitario = precoUnitario;
     }
 
-    public String getImage() {
-        return image;
+    public BigDecimal getSubtotal() {
+        return subtotal;
     }
 
-    public void setImage(String image) {
-        this.image = image;
-    }
-
-    public static SaleItemDTO fromEntity(SaleItem item) {
-        SaleItemDTO dto = new SaleItemDTO();
-        dto.setId(item.getId());
-        dto.setName(item.getName());
-        dto.setDescription(item.getDescription());
-        dto.setPrice(item.getPrice());
-        dto.setStock(item.getStock());
-        dto.setImage(item.getImage());
-        return dto;
+    public void setSubtotal(BigDecimal subtotal) {
+        this.subtotal = subtotal;
     }
 }
-

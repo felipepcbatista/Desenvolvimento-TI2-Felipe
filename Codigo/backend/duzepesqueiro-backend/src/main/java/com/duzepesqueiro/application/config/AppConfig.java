@@ -1,1 +1,8 @@
-// Beans globais para permitir injeção de dependências
+package com.duzepesqueiro.application.config;
+
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class AppConfig {
+
+}

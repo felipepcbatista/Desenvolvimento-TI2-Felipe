@@ -1,56 +1,58 @@
 package com.duzepesqueiro.domain.evento.model;
 
+import com.duzepesqueiro.domain.cliente.model.Cliente;
 import jakarta.persistence.*;
+import java.time.ZonedDateTime;
 
 @Entity
-@Table(name = "eventos_inscricoes")
+@Table(name = "eventos_inscricoes", uniqueConstraints = @UniqueConstraint(columnNames = { "evento_id", "cliente_id" }))
 public class EventoInscricaoModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nome;
-    private Integer idade;
-    private String telefone;
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "evento_id")
+    @JoinColumn(name = "evento_id", nullable = false)
     private EventoModel evento;
 
-    // --- Getters e Setters ---
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
+
+    @Column(name = "data_inscricao", nullable = false)
+    private ZonedDateTime dataInscricao = ZonedDateTime.now();
+
+    // Getters e Setters
     public Long getId() {
         return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public Integer getIdade() {
-        return idade;
-    }
-    public void setIdade(Integer idade) {
-        this.idade = idade;
-    }
-
-    public String getTelefone() {
-        return telefone;
-    }
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
     }
 
     public EventoModel getEvento() {
         return evento;
     }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public ZonedDateTime getDataInscricao() {
+        return dataInscricao;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public void setEvento(EventoModel evento) {
         this.evento = evento;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
+    public void setDataInscricao(ZonedDateTime dataInscricao) {
+        this.dataInscricao = dataInscricao;
     }
 }

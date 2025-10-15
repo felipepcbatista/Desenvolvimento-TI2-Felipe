@@ -1,15 +1,19 @@
 package com.duzepesqueiro.domain.vendas.dto;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
+import java.util.List;
 
 public class SaleDTO {
     private Long id;
-    private Long saleItemId;
-    private String buyerName;
-    private Integer quantity;
-    private Double totalPrice;
-    private LocalDateTime createdAt;
+    private Long clienteId;
+    private String clienteNome;
+    private ZonedDateTime dataHoraVenda;
+    private BigDecimal valorTotal;
+    private String metodoPagamento;
+    private List<SaleItemDTO> itens;
 
+    // Getters/Setters
     public Long getId() {
         return id;
     }
@@ -18,43 +22,51 @@ public class SaleDTO {
         this.id = id;
     }
 
-    public Long getSaleItemId() {
-        return saleItemId;
+    public Long getClienteId() {
+        return clienteId;
     }
 
-    public void setSaleItemId(Long saleItemId) {
-        this.saleItemId = saleItemId;
+    public void setClienteId(Long clienteId) {
+        this.clienteId = clienteId;
     }
 
-    public String getBuyerName() {
-        return buyerName;
+    public String getClienteNome() {
+        return clienteNome;
     }
 
-    public void setBuyerName(String buyerName) {
-        this.buyerName = buyerName;
+    public void setClienteNome(String clienteNome) {
+        this.clienteNome = clienteNome;
     }
 
-    public Integer getQuantity() {
-        return quantity;
+    public ZonedDateTime getDataHoraVenda() {
+        return dataHoraVenda;
     }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    public void setDataHoraVenda(ZonedDateTime dataHoraVenda) {
+        this.dataHoraVenda = dataHoraVenda;
     }
 
-    public Double getTotalPrice() {
-        return totalPrice;
+    public BigDecimal getValorTotal() {
+        return valorTotal;
     }
 
-    public void setTotalPrice(Double totalPrice) {
-        this.totalPrice = totalPrice;
+    public void setValorTotal(BigDecimal valorTotal) {
+        this.valorTotal = valorTotal;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public String getMetodoPagamento() {
+        return metodoPagamento;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setMetodoPagamento(String metodoPagamento) {
+        this.metodoPagamento = metodoPagamento;
+    }
+
+    public List<SaleItemDTO> getItens() {
+        return itens;
+    }
+
+    public void setItens(List<SaleItemDTO> itens) {
+        this.itens = itens;
     }
 }

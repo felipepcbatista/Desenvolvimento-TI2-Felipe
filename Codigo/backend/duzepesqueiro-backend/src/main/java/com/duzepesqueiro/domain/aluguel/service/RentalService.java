@@ -1,142 +1,201 @@
 package com.duzepesqueiro.domain.aluguel.service;
 
+import com.duzepesqueiro.application.exception.BusinessException;
+import com.duzepesqueiro.application.exception.ResourceNotFoundException;
+import com.duzepesqueiro.domain.aluguel.dto.CreateRentalRequest;
+import com.duzepesqueiro.domain.aluguel.dto.FinalizarRentalRequest;
+import com.duzepesqueiro.domain.aluguel.dto.RentalDTO;
+import com.duzepesqueiro.domain.aluguel.model.CondicaoDevolucao;
+import com.duzepesqueiro.domain.aluguel.model.Rental;
+import com.duzepesqueiro.domain.aluguel.repository.RentalRepository;
+import com.duzepesqueiro.domain.administrativo.model.ItemEstoque;
+import com.duzepesqueiro.domain.administrativo.model.StatusItemEstoque;
+import com.duzepesqueiro.domain.administrativo.model.TipoProduto;
+import com.duzepesqueiro.domain.administrativo.repository.ItemEstoqueRepository;
+import com.duzepesqueiro.domain.cliente.model.Cliente;
+import com.duzepesqueiro.domain.cliente.repository.ClienteRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.duzepesqueiro.domain.administrativo.dto.DashboardKpiDTO;
+import com.duzepesqueiro.domain.aluguel.dto.TimelineRentalDTO;
 
-import java.time.temporal.ChronoUnit;
-import java.time.LocalDate;
-import java.util.List;
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.stream.Collectors;
-
-import com.duzepesqueiro.domain.aluguel.dto.*;
-import com.duzepesqueiro.domain.aluguel.model.*;
-import com.duzepesqueiro.domain.aluguel.repository.*;
-import com.duzepesqueiro.application.exception.*;
+import java.util.List;
+import java.util.Arrays;
+import java.util.ArrayList;
+import java.time.Duration;
 
 @Service
 public class RentalService {
 
-    private final RentalItemRepository itemRepo;
-    private final RentalRepository rentalRepo;
+    private final RentalRepository rentalRepository;
+    private final ItemEstoqueRepository itemEstoqueRepository;
+    private final ClienteRepository clienteRepository;
 
-    public RentalService(RentalItemRepository itemRepo, RentalRepository rentalRepo) {
-        this.itemRepo = itemRepo;
-        this.rentalRepo = rentalRepo;
+    public RentalService(RentalRepository rentalRepository,
+            ItemEstoqueRepository itemEstoqueRepository,
+            ClienteRepository clienteRepository) {
+        this.rentalRepository = rentalRepository;
+        this.itemEstoqueRepository = itemEstoqueRepository;
+        this.clienteRepository = clienteRepository;
     }
 
-    public List<RentalItemDTO> listAllItems() {
-        return itemRepo.findAll().stream()
-                .map(RentalItemDTO::fromEntity)
+    public List<TimelineRentalDTO> getTimelineDeAlugueis() {
+        List<Rental> alugueisAtivos = rentalRepository.findAlugueisNaoFinalizados();
+        List<TimelineRentalDTO> resultado = new java.util.ArrayList<>();
+
+        for (Rental rental : alugueisAtivos) {
+            String status = calcularStatus(rental);
+
+            // cálculo do progresso
+            int progresso = 0;
+            if (rental.getDataHoraInicio() != null && rental.getDataHoraDevolucaoPrevista() != null) {
+                Duration total = Duration.between(rental.getDataHoraInicio(), rental.getDataHoraDevolucaoPrevista());
+                Duration decorrido = Duration.between(rental.getDataHoraInicio(), ZonedDateTime.now());
+                if (!total.isZero() && !total.isNegative()) {
+                    double percentual = (double) decorrido.toMillis() / (double) total.toMillis() * 100.0;
+                    progresso = (int) Math.min(Math.max(percentual, 0), 100);
+                }
+            }
+
+            TimelineRentalDTO dto = new TimelineRentalDTO();
+            dto.setId(rental.getId());
+            dto.setNomeEquipamento(rental.getItemEstoque() != null ? rental.getItemEstoque().getNome() : "—");
+            dto.setNomeCliente(rental.getCliente() != null ? rental.getCliente().getNome() : "—");
+            dto.setDataHoraInicio(rental.getDataHoraInicio());
+            dto.setDataHoraDevolucaoPrevista(rental.getDataHoraDevolucaoPrevista());
+            dto.setStatus(status);
+            dto.setProgresso(progresso);
+
+            resultado.add(dto);
+        }
+
+        return resultado;
+    }
+
+    public List<DashboardKpiDTO> getDashboardKpis() {
+        List<DashboardKpiDTO> list = new ArrayList<>();
+
+        long totalAlugaveis = itemEstoqueRepository.countByTipoIn(
+                Arrays.asList(TipoProduto.ALUGAVEL, TipoProduto.AMBOS));
+
+        long emUso = rentalRepository.countByDataHoraDevolucaoRealIsNull();
+        long atrasados = rentalRepository.countAtrasados(ZonedDateTime.now());
+
+        // Utilização atual (%)
+        String utilizacaoAtualFmt;
+        if (totalAlugaveis == 0) {
+            utilizacaoAtualFmt = "0%";
+        } else {
+            double perc = (double) emUso / (double) totalAlugaveis * 100.0;
+            utilizacaoAtualFmt = String.format("%.0f%%", Math.floor(perc + 0.5)); // arredonda p/ inteiro
+        }
+
+        long disponiveis = Math.max(0, totalAlugaveis - emUso);
+
+        list.add(new DashboardKpiDTO("Utilização Atual", utilizacaoAtualFmt, 0.0));
+        list.add(new DashboardKpiDTO("Itens Atrasados", String.valueOf(atrasados), 0.0));
+        list.add(new DashboardKpiDTO("Equipamentos Disponíveis", String.valueOf(disponiveis), 0.0));
+
+        return list;
+    }
+
+    public String calcularStatus(Rental rental) {
+        if (rental.getDataHoraDevolucaoReal() != null) {
+            return "Devolvido";
+        }
+        ZonedDateTime agora = ZonedDateTime.now();
+        if (rental.getDataHoraDevolucaoPrevista() != null && agora.isAfter(rental.getDataHoraDevolucaoPrevista())) {
+            return "Atrasado";
+        }
+        return "Em andamento";
+    }
+
+    public List<RentalDTO> getHistorico(String statusFiltro) {
+        List<Rental> alugueis = rentalRepository.findAll();
+
+        return alugueis.stream()
+                .map(r -> {
+                    String status = calcularStatus(r);
+                    RentalDTO dto = RentalDTO.fromEntity(r);
+                    dto.setStatus(status);
+                    return dto;
+                })
+                .filter(dto -> statusFiltro == null || statusFiltro.isBlank()
+                        || dto.getStatus().equalsIgnoreCase(statusFiltro))
                 .collect(Collectors.toList());
     }
 
-    public RentalItemDTO getItem(Long id) {
-        RentalItem item = itemRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Rental item not found"));
-        return RentalItemDTO.fromEntity(item);
-    }
+    public RentalDTO iniciarAluguel(CreateRentalRequest request) {
+        ItemEstoque item = itemEstoqueRepository.findById(request.getItemEstoqueId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Item de estoque não encontrado: id=" + request.getItemEstoqueId()));
 
-    @Transactional
-    public RentalDTO createRental(CreateRentalRequest req) {
-        RentalItem item = itemRepo.findById(req.getRentalItemId())
-                .orElseThrow(() -> new ResourceNotFoundException("Rental item not found"));
-
-        if (req.getQuantity() == null || req.getQuantity() <= 0) {
-            throw new BusinessException("Quantidade inválida");
+        if (!(item.getTipo() == TipoProduto.ALUGAVEL || item.getTipo() == TipoProduto.AMBOS)) {
+            throw new BusinessException("Este item não está habilitado para aluguel.");
+        }
+        if (item.getStatus() != StatusItemEstoque.DISPONIVEL) {
+            throw new BusinessException("Item indisponível para aluguel no momento.");
         }
 
-        if (item.getAvailable() == null || item.getAvailable() < req.getQuantity()) {
-            throw new BusinessException("Quantidade solicitada maior que disponível");
-        }
+        Cliente cliente = clienteRepository.findById(request.getClienteId())
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Cliente não encontrado: id=" + request.getClienteId()));
 
-        LocalDate start = req.getStartDate();
-        LocalDate end = req.getEndDate();
-        if (start == null || end == null) {
-            throw new BusinessException("Datas inválidas");
-        }
-        if (end.isBefore(start)) {
-            throw new BusinessException("Data de término anterior à data de início");
-        }
+        Rental r = new Rental();
+        r.setItemEstoque(item);
+        r.setCliente(cliente);
+        r.setDataHoraInicio(ZonedDateTime.now());
+        r.setDuracaoEmHoras(request.getDuracaoEmHoras());
 
-        // checar conflito de datas
-        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
-            if (item.getUnavailableDates() != null && item.getUnavailableDates().contains(d)) {
-                throw new BusinessException("Item indisponível na data: " + d);
-            }
-        }
+        ZonedDateTime prevista = r.getDataHoraInicio().plusHours(
+                request.getDuracaoEmHoras() != null ? request.getDuracaoEmHoras() : 0);
+        r.setDataHoraDevolucaoPrevista(prevista);
 
-        // calcular preço (ajuste conforme regra de negócio real)
-        long days = ChronoUnit.DAYS.between(start, end) + 1;
-        Double pricePerHour = item.getHourlyPrice() != null ? item.getHourlyPrice() : 0.0;
-        double totalPrice = pricePerHour * 24 * days * req.getQuantity();
+        BigDecimal precoHora = (item.getPreco() != null && item.getPreco().getAluguelPorHora() != null)
+                ? item.getPreco().getAluguelPorHora()
+                : BigDecimal.ZERO;
+        BigDecimal custo = precoHora.multiply(BigDecimal.valueOf(
+                r.getDuracaoEmHoras() != null ? r.getDuracaoEmHoras() : 0));
+        r.setCustoTotal(custo);
 
-        // ajustar disponibilidade
-        item.setAvailable(item.getAvailable() - req.getQuantity());
+        item.setStatus(StatusItemEstoque.INDISPONIVEL);
+        itemEstoqueRepository.save(item);
 
-        // adicionar as datas ao unavailableDates (armazenando LocalDate)
-        if (item.getUnavailableDates() == null) {
-            item.setUnavailableDates(new java.util.ArrayList<>());
-        }
-        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
-            item.getUnavailableDates().add(d);
-        }
-
-        itemRepo.save(item);
-
-        Rental rental = new Rental();
-        rental.setRentalItemId(item.getId());
-        rental.setRenterName(req.getRenterName());
-        rental.setQuantity(req.getQuantity());
-        rental.setStartDate(start);
-        rental.setEndDate(end);
-        rental.setTotalPrice(totalPrice);
-
-        rental = rentalRepo.save(rental);
-
-        RentalDTO dto = new RentalDTO();
-        dto.setId(rental.getId());
-        dto.setRentalItemId(rental.getRentalItemId());
-        dto.setRenterName(rental.getRenterName());
-        dto.setQuantity(rental.getQuantity());
-        dto.setStartDate(rental.getStartDate());
-        dto.setEndDate(rental.getEndDate());
-        dto.setTotalPrice(rental.getTotalPrice());
-        dto.setCreatedAt(rental.getCreatedAt());
+        Rental salvo = rentalRepository.save(r);
+        RentalDTO dto = RentalDTO.fromEntity(salvo);
+        dto.setStatus(calcularStatus(salvo)); // <- NOVO (qualidade de resposta)
         return dto;
     }
 
-    public List<RentalDTO> listAllRentals() {
-        return rentalRepo.findAll().stream().map(r -> {
-            RentalDTO dto = new RentalDTO();
-            dto.setId(r.getId());
-            dto.setRentalItemId(r.getRentalItemId());
-            dto.setRenterName(r.getRenterName());
-            dto.setQuantity(r.getQuantity());
-            dto.setStartDate(r.getStartDate());
-            dto.setEndDate(r.getEndDate());
-            dto.setTotalPrice(r.getTotalPrice());
-            dto.setCreatedAt(r.getCreatedAt());
-            return dto;
-        }).collect(Collectors.toList());
+    public RentalDTO finalizarAluguel(Long id, FinalizarRentalRequest request) {
+        Rental r = rentalRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Aluguel não encontrado: id=" + id));
+
+        if (r.getDataHoraDevolucaoReal() != null) {
+            throw new BusinessException("Este aluguel já foi finalizado.");
+        }
+
+        r.setDataHoraDevolucaoReal(ZonedDateTime.now());
+
+        if (request.getCondicaoDevolucao() != null) {
+            try {
+                CondicaoDevolucao c = CondicaoDevolucao.valueOf(request.getCondicaoDevolucao().toUpperCase());
+                r.setCondicaoDevolucao(c);
+            } catch (IllegalArgumentException e) {
+                throw new BusinessException("Condição de devolução inválida. Use: EXCELENTE, BOM, DANIFICADO.");
+            }
+        }
+
+        ItemEstoque item = r.getItemEstoque();
+        item.setStatus(StatusItemEstoque.DISPONIVEL);
+        itemEstoqueRepository.save(item);
+
+        Rental atualizado = rentalRepository.save(r);
+        RentalDTO dto = RentalDTO.fromEntity(atualizado);
+        dto.setStatus(calcularStatus(atualizado)); // <- NOVO (qualidade de resposta)
+        return dto;
     }
 
-    // admin create/update item
-    public RentalItemDTO createItem(RentalItem item) {
-        RentalItem saved = itemRepo.save(item);
-        return RentalItemDTO.fromEntity(saved);
-    }
-
-    public RentalItemDTO updateItem(Long id, RentalItem updated) {
-        RentalItem item = itemRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Rental item not found"));
-        item.setName(updated.getName());
-        item.setDescription(updated.getDescription());
-        item.setHourlyPrice(updated.getHourlyPrice());
-        item.setAvailable(updated.getAvailable());
-        item.setImage(updated.getImage());
-        item.setFullDescription(updated.getFullDescription());
-        // não sobrescrever unavailableDates por padrão
-        RentalItem saved = itemRepo.save(item);
-        return RentalItemDTO.fromEntity(saved);
-    }
 }

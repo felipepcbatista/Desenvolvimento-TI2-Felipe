@@ -1,25 +1,17 @@
-// Controla endpoints relacionados ao estoque
 package com.duzepesqueiro.domain.evento.controller;
-
-import java.util.List;
-
-import com.duzepesqueiro.domain.evento.dto.EventoInscricaoDTO;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import com.duzepesqueiro.domain.evento.dto.EventoDTO;
 import com.duzepesqueiro.domain.evento.service.EventoService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import com.duzepesqueiro.domain.evento.dto.AtualizacaoStatusDTO;
+import jakarta.validation.Valid;
+import java.util.List;
+import com.duzepesqueiro.domain.administrativo.dto.DashboardKpiDTO;
+import com.duzepesqueiro.domain.evento.dto.LogAlteracaoDTO;
 
 @RestController
-@RequestMapping("/api/eventos")
-@CrossOrigin(origins = "*") // Permite requisições do frontend
+@RequestMapping("/api/admin/eventos")
 public class EventoController {
 
     private final EventoService eventoService;
@@ -28,52 +20,52 @@ public class EventoController {
         this.eventoService = eventoService;
     }
 
-    // --- Listar todos os eventos ---
     @GetMapping
-    public List<EventoDTO> listarEventos() {
-        return eventoService.listarTodos();
+    public ResponseEntity<List<EventoDTO>> listar(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String categoria) {
+        return ResponseEntity.ok(eventoService.listarTodos(nome, categoria));
     }
 
-    // --- Buscar evento por ID ---
     @GetMapping("/{id}")
-    public EventoDTO buscarPorId(@PathVariable Long id) {
-        return eventoService.buscarPorId(id);
+    public ResponseEntity<EventoDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(eventoService.buscarPorId(id));
     }
 
-    // ------ Filtrar evento ------
-    @GetMapping("/filtrar")
-    public List<EventoDTO> filtrarEventos(
-            @org.springframework.web.bind.annotation.RequestParam(required = false) String title,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) String date,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) String time,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer capacity
-    ) {
-        return eventoService.filtrar(title, date, time, capacity);
-    }
-
-    // --- Criar novo evento ---
     @PostMapping
-    public EventoDTO criarEvento(@RequestBody EventoDTO dto) {
-        return eventoService.criar(dto);
+    public ResponseEntity<EventoDTO> criar(@RequestBody EventoDTO dto) {
+        EventoDTO criado = eventoService.criarEvento(dto);
+        return ResponseEntity.status(201).body(criado);
     }
 
-    @PostMapping("/{id}/inscrever")
-    public String inscreverUsuario(
-            @PathVariable Long id,
-            @RequestBody EventoInscricaoDTO dto
-    ) {
-        return eventoService.inscreverUsuario(id, dto);
-    }
-
-    // --- Atualizar evento existente ---
     @PutMapping("/{id}")
-    public EventoDTO atualizarEvento(@PathVariable Long id, @RequestBody EventoDTO dto) {
-        return eventoService.atualizar(id, dto);
+    public ResponseEntity<EventoDTO> atualizar(@PathVariable Long id, @RequestBody EventoDTO dto) {
+        return ResponseEntity.ok(eventoService.atualizarEvento(id, dto));
     }
 
-    // --- Deletar evento ---
     @DeleteMapping("/{id}")
-    public void deletarEvento(@PathVariable Long id) {
-        eventoService.deletar(id);
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        eventoService.deletarEvento(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<EventoDTO> atualizarStatusEvento(
+            @PathVariable Long id,
+            @Valid @RequestBody AtualizacaoStatusDTO statusDTO) {
+
+        EventoDTO atualizado = eventoService.atualizarStatus(id, statusDTO.getNovoStatus());
+        return ResponseEntity.ok(atualizado);
+    }
+
+    @GetMapping("/dashboard/kpis")
+    public ResponseEntity<List<DashboardKpiDTO>> getDashboardKpis() {
+        List<DashboardKpiDTO> kpis = eventoService.getDashboardKpis();
+        return ResponseEntity.ok(kpis);
+    }
+
+    @GetMapping("/{id}/historico")
+    public ResponseEntity<List<LogAlteracaoDTO>> getHistorico(@PathVariable Long id) {
+        return ResponseEntity.ok(eventoService.getHistoricoAlteracoes(id));
     }
 }

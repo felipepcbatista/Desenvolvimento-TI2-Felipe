@@ -1,66 +1,66 @@
 package com.duzepesqueiro.domain.vendas.model;
 
+import com.duzepesqueiro.domain.administrativo.model.ItemEstoque;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
-@Table(name = "sale_items")
+@Table(name = "vendas_itens")
 public class SaleItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
-    private String description;
-    private Double price;
-    private Integer stock;
-    private String image;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "venda_id", nullable = false)
+    private Sale sale;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "item_estoque_id", nullable = false)
+    private ItemEstoque itemEstoque;
+
+    @Column(nullable = false)
+    private Integer quantidade;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal precoUnitario;
+
+    // Getters/Setters
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Sale getSale() {
+        return sale;
     }
 
-    public String getName() {
-        return name;
+    public void setSale(Sale sale) {
+        this.sale = sale;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public ItemEstoque getItemEstoque() {
+        return itemEstoque;
     }
 
-    public String getDescription() {
-        return description;
+    public void setItemEstoque(ItemEstoque itemEstoque) {
+        this.itemEstoque = itemEstoque;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public Integer getQuantidade() {
+        return quantidade;
     }
 
-    public Double getPrice() {
-        return price;
+    public void setQuantidade(Integer quantidade) {
+        this.quantidade = quantidade;
     }
 
-    public void setPrice(Double price) {
-        this.price = price;
+    public BigDecimal getPrecoUnitario() {
+        return precoUnitario;
     }
 
-    public Integer getStock() {
-        return stock;
-    }
-
-    public void setStock(Integer stock) {
-        this.stock = stock;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
+    public void setPrecoUnitario(BigDecimal precoUnitario) {
+        this.precoUnitario = precoUnitario;
     }
 }

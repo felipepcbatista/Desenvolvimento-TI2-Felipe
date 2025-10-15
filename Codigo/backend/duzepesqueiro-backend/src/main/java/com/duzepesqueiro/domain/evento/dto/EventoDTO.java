@@ -1,121 +1,158 @@
-// DTO para transporte de dados de itens de estoque
 package com.duzepesqueiro.domain.evento.dto;
 
 import com.duzepesqueiro.domain.evento.model.EventoModel;
+import com.duzepesqueiro.domain.evento.model.StatusEvento;
+
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 
 public class EventoDTO {
 
     private Long id;
-    private String title;
-    private String date;
-    private String time;
-    private String location;
-    private String description;
-    private String rules;
-    private int currentAttendees;
-    private int totalCapacity;
-    private String image;
+    private String nome;
+    private String categoria;
+    private String descricao;
+    private String local;
+    private ZonedDateTime dataHoraInicio;
+    private ZonedDateTime dataHoraFim;
+    private Integer capacidade;
+    private BigDecimal precoInscricao;
+    private String imagemUrl;
+    private StatusEvento status; // será RASCUNHO na criação
+    private String organizador;
 
-    // --- Conversão Entity → DTO ---
-    public static EventoDTO fromEntity(EventoModel evento) {
-        EventoDTO dto = new EventoDTO();
-        dto.setId(evento.getId());
-        dto.setTitle(evento.getTitle());
-        dto.setDate(evento.getDate());
-        dto.setTime(evento.getTime());
-        dto.setLocation(evento.getLocation());
-        dto.setDescription(evento.getDescription());
-        dto.setRules(evento.getRules());
-        dto.setCurrentAttendees(evento.getCurrentAttendees());
-        dto.setTotalCapacity(evento.getTotalCapacity());
-        dto.setImage(evento.getImage());
-        return dto;
+    public EventoDTO() {
     }
 
-    // --- Conversão DTO → Entity ---
-    public EventoModel toEntity() {
-        EventoModel evento = new EventoModel();
-        evento.setId(this.id);
-        evento.setTitle(this.title);
-        evento.setDate(this.date);
-        evento.setTime(this.time);
-        evento.setLocation(this.location);
-        evento.setDescription(this.description);
-        evento.setRules(this.rules);
-        evento.setCurrentAttendees(this.currentAttendees);
-        evento.setTotalCapacity(this.totalCapacity);
-        evento.setImage(this.image);
-        return evento;
-    }
-
-    // --- Getters e Setters completos ---
+    // Getters/Setters
     public Long getId() {
         return id;
     }
+
     public void setId(Long id) {
         this.id = id;
     }
 
-    public String getTitle() {
-        return title;
-    }
-    public void setTitle(String title) {
-        this.title = title;
+    public String getNome() {
+        return nome;
     }
 
-    public String getDate() {
-        return date;
-    }
-    public void setDate(String date) {
-        this.date = date;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
-    public String getTime() {
-        return time;
-    }
-    public void setTime(String time) {
-        this.time = time;
+    public String getCategoria() {
+        return categoria;
     }
 
-    public String getLocation() {
-        return location;
-    }
-    public void setLocation(String location) {
-        this.location = location;
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
     }
 
-    public String getDescription() {
-        return description;
-    }
-    public void setDescription(String description) {
-        this.description = description;
+    public String getDescricao() {
+        return descricao;
     }
 
-    public String getRules() {
-        return rules;
-    }
-    public void setRules(String rules) {
-        this.rules = rules;
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 
-    public int getCurrentAttendees() {
-        return currentAttendees;
-    }
-    public void setCurrentAttendees(int currentAttendees) {
-        this.currentAttendees = currentAttendees;
+    public String getLocal() {
+        return local;
     }
 
-    public int getTotalCapacity() {
-        return totalCapacity;
-    }
-    public void setTotalCapacity(int totalCapacity) {
-        this.totalCapacity = totalCapacity;
+    public void setLocal(String local) {
+        this.local = local;
     }
 
-    public String getImage() {
-        return image;
+    public ZonedDateTime getDataHoraInicio() {
+        return dataHoraInicio;
     }
-    public void setImage(String image) {
-        this.image = image;
+
+    public void setDataHoraInicio(ZonedDateTime dataHoraInicio) {
+        this.dataHoraInicio = dataHoraInicio;
+    }
+
+    public ZonedDateTime getDataHoraFim() {
+        return dataHoraFim;
+    }
+
+    public void setDataHoraFim(ZonedDateTime dataHoraFim) {
+        this.dataHoraFim = dataHoraFim;
+    }
+
+    public Integer getCapacidade() {
+        return capacidade;
+    }
+
+    public void setCapacidade(Integer capacidade) {
+        this.capacidade = capacidade;
+    }
+
+    public BigDecimal getPrecoInscricao() {
+        return precoInscricao;
+    }
+
+    public void setPrecoInscricao(BigDecimal precoInscricao) {
+        this.precoInscricao = precoInscricao;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    public void setImagemUrl(String imagemUrl) {
+        this.imagemUrl = imagemUrl;
+    }
+
+    public StatusEvento getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusEvento status) {
+        this.status = status;
+    }
+
+    public String getOrganizador() {
+        return organizador;
+    }
+
+    public void setOrganizador(String organizador) {
+        this.organizador = organizador;
+    }
+
+    // Mapper
+    public static EventoDTO fromEntity(EventoModel e) {
+        EventoDTO dto = new EventoDTO();
+        dto.setId(e.getId());
+        dto.setNome(e.getNome());
+        dto.setCategoria(e.getCategoria());
+        dto.setDescricao(e.getDescricao());
+        dto.setLocal(e.getLocal());
+        dto.setDataHoraInicio(e.getDataHoraInicio());
+        dto.setDataHoraFim(e.getDataHoraFim());
+        dto.setCapacidade(e.getCapacidade());
+        dto.setPrecoInscricao(e.getPrecoInscricao());
+        dto.setImagemUrl(e.getImagemUrl());
+        dto.setStatus(e.getStatus());
+        dto.setOrganizador(e.getOrganizador());
+        return dto;
+    }
+
+    public EventoModel toEntity() {
+        EventoModel e = new EventoModel();
+        e.setId(this.id);
+        e.setNome(this.nome);
+        e.setCategoria(this.categoria);
+        e.setDescricao(this.descricao);
+        e.setLocal(this.local);
+        e.setDataHoraInicio(this.dataHoraInicio);
+        e.setDataHoraFim(this.dataHoraFim);
+        e.setCapacidade(this.capacidade);
+        e.setPrecoInscricao(this.precoInscricao);
+        e.setImagemUrl(this.imagemUrl);
+        e.setStatus(this.status != null ? this.status : StatusEvento.RASCUNHO);
+        e.setOrganizador(this.organizador);
+        return e;
     }
 }

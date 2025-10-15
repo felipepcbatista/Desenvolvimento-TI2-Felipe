@@ -1,57 +1,31 @@
 package com.duzepesqueiro.domain.aluguel.dto;
 
-import java.time.LocalDate;
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 public class CreateRentalRequest {
-    private Long rentalItemId;
-    private Integer quantity;
+    private Long itemEstoqueId;
+    private Long clienteId;
+    private Integer duracaoEmHoras;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startDate;
-
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate endDate;
-
-    private String renterName;
-
-    public Long getRentalItemId() {
-        return rentalItemId;
+    public Long getItemEstoqueId() {
+        return itemEstoqueId;
     }
 
-    public void setRentalItemId(Long rentalItemId) {
-        this.rentalItemId = rentalItemId;
+    public void setItemEstoqueId(Long itemEstoqueId) {
+        this.itemEstoqueId = itemEstoqueId;
     }
 
-    public Integer getQuantity() {
-        return quantity;
+    public Long getClienteId() {
+        return clienteId;
     }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    public void setClienteId(Long clienteId) {
+        this.clienteId = clienteId;
     }
 
-    public LocalDate getStartDate() {
-        return startDate;
+    public Integer getDuracaoEmHoras() {
+        return duracaoEmHoras;
     }
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
-
-    public String getRenterName() {
-        return renterName;
-    }
-
-    public void setRenterName(String renterName) {
-        this.renterName = renterName;
+    public void setDuracaoEmHoras(Integer duracaoEmHoras) {
+        this.duracaoEmHoras = duracaoEmHoras;
     }
 }

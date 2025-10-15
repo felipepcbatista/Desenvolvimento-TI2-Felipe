@@ -1,42 +1,43 @@
 package com.duzepesqueiro.domain.evento.dto;
 
-import com.duzepesqueiro.domain.evento.model.EventoInscricaoModel;
-import com.duzepesqueiro.domain.evento.model.EventoModel;
+import java.time.ZonedDateTime;
 
 public class EventoInscricaoDTO {
-    private String nome;
-    private Integer idade;
-    private String telefone;
 
-    // --- Getters e Setters ---
-    public String getNome() {
-        return nome;
-    }
-    public void setNome(String nome) {
-        this.nome = nome;
+    private Long id;
+    private String nomeEvento;
+    private ZonedDateTime dataInscricao;
+
+    public EventoInscricaoDTO() {
     }
 
-    public Integer getIdade() {
-        return idade;
-    }
-    public void setIdade(Integer idade) {
-        this.idade = idade;
-    }
-
-    public String getTelefone() {
-        return telefone;
-    }
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
+    public EventoInscricaoDTO(Long id, String nomeEvento, ZonedDateTime dataInscricao) {
+        this.id = id;
+        this.nomeEvento = nomeEvento;
+        this.dataInscricao = dataInscricao;
     }
 
-    // --- Conversões ---
-    public EventoInscricaoModel toEntity(EventoModel evento) {
-        EventoInscricaoModel model = new EventoInscricaoModel();
-        model.setNome(this.nome);
-        model.setIdade(this.idade);
-        model.setTelefone(this.telefone);
-        model.setEvento(evento);
-        return model;
+    public Long getId() {
+        return id;
+    }
+
+    public String getNomeEvento() {
+        return nomeEvento;
+    }
+
+    public ZonedDateTime getDataInscricao() {
+        return dataInscricao;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNomeEvento(String nomeEvento) {
+        this.nomeEvento = nomeEvento;
+    }
+
+    public void setDataInscricao(ZonedDateTime dataInscricao) {
+        this.dataInscricao = dataInscricao;
     }
 }

@@ -1,58 +1,51 @@
-// Controla endpoints relacionados ao estoque
 package com.duzepesqueiro.domain.aluguel.controller;
 
-import org.springframework.web.bind.annotation.*;
+import com.duzepesqueiro.domain.aluguel.dto.CreateRentalRequest;
+import com.duzepesqueiro.domain.aluguel.dto.FinalizarRentalRequest;
+import com.duzepesqueiro.domain.aluguel.dto.RentalDTO;
+import com.duzepesqueiro.domain.aluguel.service.RentalService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import com.duzepesqueiro.domain.administrativo.dto.DashboardKpiDTO;
+import com.duzepesqueiro.domain.aluguel.dto.TimelineRentalDTO;
+
 import java.util.List;
 
-import com.duzepesqueiro.domain.aluguel.dto.*;
-import com.duzepesqueiro.domain.aluguel.model.RentalItem;
-import com.duzepesqueiro.domain.aluguel.service.RentalService;
-
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/admin/alugueis")
 public class RentalController {
 
-    private final RentalService service;
+    private final RentalService rentalService;
 
-    public RentalController(RentalService service) { this.service = service; }
-
-    // Public / User endpoints
-    @GetMapping("/user/alugueis")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
-    public ResponseEntity<List<RentalItemDTO>> listAvailable() {
-        return ResponseEntity.ok(service.listAllItems());
+    public RentalController(RentalService rentalService) {
+        this.rentalService = rentalService;
     }
 
-    @GetMapping("/user/alugueis/{id}")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
-    public ResponseEntity<RentalItemDTO> getItem(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getItem(id));
+    @PostMapping
+    public ResponseEntity<RentalDTO> iniciar(@RequestBody CreateRentalRequest request) {
+        RentalDTO dto = rentalService.iniciarAluguel(request);
+        return ResponseEntity.status(201).body(dto);
     }
 
-    @PostMapping("/user/alugueis/rent")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
-    public ResponseEntity<RentalDTO> rent(@RequestBody CreateRentalRequest req) {
-        return ResponseEntity.ok(service.createRental(req));
+    @PatchMapping("/{id}/finalizar")
+    public ResponseEntity<RentalDTO> finalizar(@PathVariable Long id,
+            @RequestBody FinalizarRentalRequest request) {
+        RentalDTO dto = rentalService.finalizarAluguel(id, request);
+        return ResponseEntity.ok(dto);
     }
 
-    // Admin endpoints
-    @PostMapping("/admin/alugueis")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<RentalItemDTO> createItem(@RequestBody RentalItem item) {
-        return ResponseEntity.ok(service.createItem(item));
+    @GetMapping("/historico")
+    public ResponseEntity<List<RentalDTO>> historico(@RequestParam(required = false) String status) {
+        return ResponseEntity.ok(rentalService.getHistorico(status));
     }
 
-    @PutMapping("/admin/alugueis/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<RentalItemDTO> updateItem(@PathVariable Long id, @RequestBody RentalItem item) {
-        return ResponseEntity.ok(service.updateItem(id, item));
+    @GetMapping("/dashboard/kpis")
+    public ResponseEntity<List<DashboardKpiDTO>> getDashboardKpis() {
+        return ResponseEntity.ok(rentalService.getDashboardKpis());
     }
 
-    @GetMapping("/admin/alugueis/rentals")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<RentalDTO>> listRentals() {
-        return ResponseEntity.ok(service.listAllRentals());
+    @GetMapping("/dashboard/timeline")
+    public ResponseEntity<List<TimelineRentalDTO>> getTimelineDeAlugueis() {
+        return ResponseEntity.ok(rentalService.getTimelineDeAlugueis());
     }
 }
